@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Services\CourseProgressService;
+use App\Services\LandingStats;
 use Illuminate\Support\Facades\Auth;
 
 class HomeController extends Controller
@@ -36,7 +37,17 @@ class HomeController extends Controller
             ];
         })->values()->all();
 
-        return view('landingpage', ['skills' => $skills]);
+        // The stats strip under the hero, counted from the real course content (see LandingStats).
+        $s = app(LandingStats::class)->get();
+        $stats = [
+            ['value' => $s['planets'], 'label' => 'Planets', 'tone' => 'blue'],
+            ['value' => $s['courses'], 'label' => 'Courses', 'tone' => 'teal'],
+            ['value' => $s['lessons'], 'label' => 'Lessons', 'tone' => 'violet'],
+            ['value' => $s['labs'], 'label' => 'Hands-on labs', 'tone' => 'gold'],
+            ['value' => $s['boss_questions'], 'label' => 'Boss questions', 'tone' => 'pink'],
+        ];
+
+        return view('landingpage', ['skills' => $skills, 'stats' => $stats]);
     }
 
     /**

@@ -193,6 +193,58 @@
         .pc-meta { font-size: 13px; color: #9aa3d0; font-variant-numeric: tabular-nums; white-space: nowrap; }
         @media (max-width: 900px) { .planet-grid { grid-template-columns: 1fr; max-width: 460px; margin-left: auto; margin-right: auto; } }
 
+        /* Stats strip: TechLab in numbers, counted from the real course content (LandingStats).
+           Same night-sky panel as the README's stats graphic; the numbers count up when it scrolls into view. */
+        .stats-strip { padding: 40px 0 8px; }
+        .stats {
+            position: relative; isolation: isolate; overflow: hidden;
+            display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+            padding: 30px 8px; border-radius: 20px; border: 1px solid rgba(150,170,255,.16);
+            background: linear-gradient(90deg, #1a1450, #0f0b33);
+            box-shadow: 0 5px 0 #0b0926, 0 24px 48px -28px rgba(0,0,0,.9);
+        }
+        /* Two layers of tiny stars that twinkle out of step, kept to the top and bottom edges so they never sit on a number */
+        .stats::before, .stats::after { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+        .stats::before {
+            background:
+                radial-gradient(1.6px 1.6px at 3% 14%, #fff, transparent), radial-gradient(1px 1px at 11% 88%, #fff, transparent),
+                radial-gradient(1.2px 1.2px at 24% 10%, #fff, transparent), radial-gradient(1px 1px at 37% 90%, #fff, transparent),
+                radial-gradient(1.6px 1.6px at 46% 8%, #fff, transparent), radial-gradient(1px 1px at 58% 86%, #fff, transparent),
+                radial-gradient(1.2px 1.2px at 71% 12%, #fff, transparent), radial-gradient(1.6px 1.6px at 83% 90%, #fff, transparent),
+                radial-gradient(1px 1px at 92% 10%, #fff, transparent), radial-gradient(1.2px 1.2px at 98% 84%, #fff, transparent);
+            opacity: .75; animation: statTwinkle 4s ease-in-out infinite;
+        }
+        .stats::after {
+            background:
+                radial-gradient(1px 1px at 7% 92%, #fff, transparent), radial-gradient(1.6px 1.6px at 17% 6%, #fff, transparent),
+                radial-gradient(1px 1px at 31% 14%, #fff, transparent), radial-gradient(1.6px 1.6px at 41% 92%, #fff, transparent),
+                radial-gradient(1px 1px at 53% 12%, #fff, transparent), radial-gradient(1.2px 1.2px at 66% 92%, #fff, transparent),
+                radial-gradient(1.6px 1.6px at 78% 6%, #fff, transparent), radial-gradient(1px 1px at 88% 88%, #fff, transparent),
+                radial-gradient(1.6px 1.6px at 95% 16%, #fff, transparent);
+            opacity: .3; animation: statTwinkle 4s ease-in-out 2s infinite;
+        }
+        @keyframes statTwinkle { 0%, 100% { opacity: .75; } 50% { opacity: .25; } }
+        .stat { position: relative; display: flex; flex-direction: column-reverse; align-items: center; gap: 10px; padding: 4px 6px; text-align: center; cursor: default; }
+        .stat + .stat::before { content: ''; position: absolute; left: 0; top: 6%; bottom: 6%; width: 1px; background: rgba(150,170,255,.14); }
+        .stat dd {
+            font-family: var(--display); font-weight: 700; font-size: clamp(2.1rem, 4.2vw, 2.9rem); line-height: 1; letter-spacing: -0.02em;
+            font-variant-numeric: tabular-nums; color: var(--tone);
+            text-shadow: 0 0 26px color-mix(in srgb, var(--tone) 40%, transparent);
+            transition: transform .25s cubic-bezier(.2,.9,.25,1);
+        }
+        .stat:hover dd { transform: translateY(-3px) scale(1.04); }
+        .stat dt { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: #b8bde6; line-height: 1.3; }
+        .stat.blue { --tone: #8cc8ff; } .stat.teal { --tone: #7ee8da; } .stat.violet { --tone: #c9b8ff; } .stat.gold { --tone: #ffc93c; } .stat.pink { --tone: #ff9ec4; }
+        /* Phones: 3 on top, 2 below */
+        @media (max-width: 720px) {
+            .stats { grid-template-columns: repeat(6, minmax(0, 1fr)); row-gap: 26px; padding: 26px 6px; }
+            .stat { grid-column: span 2; }
+            .stat:nth-child(n+4) { grid-column: span 3; }
+            .stat + .stat::before { display: none; }
+            .stat:nth-child(2)::before, .stat:nth-child(3)::before, .stat:nth-child(5)::before { display: block; }
+            .stat dt { font-size: 11px; letter-spacing: .1em; }
+        }
+
         /* Chunky button: presses down into its own edge */
         .cta-row { margin-top: clamp(40px, 6vh, 64px); display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
         .cta-row .btn { height: clamp(58px, 8vh, 68px); font-size: clamp(18px, 2.4vh, 21px); padding: 0 clamp(30px, 3vw, 40px); }
@@ -233,7 +285,7 @@
             .btn-quiet { display: none; }
             .cta-row .btn { flex: 1; padding: 0 16px; white-space: nowrap; }
         }
-        @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } h1 .line-1, .decode, .rise, .pc-art, .coin, .floor, .bolt, .flame, .flame-in, .gem-shine, .spark, .sound-btn, .sound-btn .w { animation: none !important; opacity: 1; transform: none; filter: none; } .spark { transform: none; opacity: 1; } .flame-in, .bolt-flash, .gem-shine { display: none; } }
+        @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } h1 .line-1, .decode, .rise, .pc-art, .coin, .floor, .bolt, .flame, .flame-in, .gem-shine, .spark, .sound-btn, .sound-btn .w { animation: none !important; opacity: 1; transform: none; filter: none; } .spark { transform: none; opacity: 1; } .flame-in, .bolt-flash, .gem-shine { display: none; } .stats::before, .stats::after { animation: none !important; } }
         [x-cloak] { display: none !important; }
     </style>
   <link rel="stylesheet" href="{{ asset('css/cursor.css') }}?v={{ filemtime(public_path('css/cursor.css')) }}">
@@ -274,7 +326,18 @@
         </section>
 
         <div class="wrap">
-            <section class="section reveal" id="more">
+            <section class="stats-strip reveal" id="more" aria-label="TechLab in numbers">
+                <dl class="stats">
+                    @foreach ($stats as $i => $stat)
+                        <div class="stat {{ $stat['tone'] }}">
+                            <dt>{{ $stat['label'] }}</dt>
+                            <dd data-count="{{ $stat['value'] }}">{{ number_format($stat['value']) }}</dd>
+                        </div>
+                    @endforeach
+                </dl>
+            </section>
+
+            <section class="section reveal">
                 <h2>Gamify your learning</h2>
                 @php
                     // Pixel sprites, drawn as text: each character is one square, '.' is empty.
@@ -479,6 +542,34 @@
         })();
     </script>
     <script>
+        // Stats strip: each number counts up from 0 when the strip scrolls into view, one after another,
+        // and a coin drops when the last one lands. Without JS (or with reduced motion) the real numbers just show.
+        (function () {
+            var strip = document.querySelector('.stats');
+            if (!strip || !('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+            var nums = strip.querySelectorAll('dd[data-count]');
+            nums.forEach(function (dd) { dd.textContent = '0'; });
+            function countUp(dd, delay, last) {
+                var target = +dd.dataset.count, dur = 1100, t0 = null;
+                setTimeout(function () {
+                    requestAnimationFrame(function step(now) {
+                        if (t0 === null) t0 = now;
+                        var p = Math.min(1, (now - t0) / dur), eased = 1 - Math.pow(1 - p, 3);
+                        dd.textContent = Math.round(target * eased).toLocaleString('en-US');
+                        if (p < 1) return requestAnimationFrame(step);
+                        if (last && window.GameSound) GameSound.play('coin');
+                    });
+                }, delay);
+            }
+            var io = new IntersectionObserver(function (entries) {
+                if (!entries[0].isIntersecting) return;
+                io.disconnect();
+                nums.forEach(function (dd, i) { countUp(dd, 200 + i * 140, i === nums.length - 1); });
+            }, { threshold: .6 });
+            io.observe(strip);
+        })();
+    </script>
+    <script>
         // Decode effect: the highlighted word scrambles, then locks in letter by letter.
         (function () {
             // 3D tilt: tokens lean toward the pointer, then spring back level on leave.
@@ -555,6 +646,9 @@
                 sound(t, name);
                 t.addEventListener('click', function () { S.play('coin'); });
             });
+
+            // Each stat blips a little higher than the one before it.
+            document.querySelectorAll('.stat').forEach(function (el, i) { sound(el, 'hover', i * 3); });
 
             // Each planet card blips a little higher than the one before it.
             document.querySelectorAll('.planet-card').forEach(function (el, i) { sound(el, 'hover', i * 4); });
